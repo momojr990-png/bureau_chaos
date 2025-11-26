@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Office Chaos — Soft Skills Manager Edition</title>
+  <style>
+    :root{
+      --bg:#0f0724;
+      --card:#1a0b2e;
+      --accent:#714293;
+      --secondary:#6cb22c;
+      --muted:#c4b5fd;
+      --glass:rgba(113,66,147,0.1);
+      --card-back:#2d1b4e;
+      --card-front:#5a3478;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background:linear-gradient(180deg,#0f0724 0%, #1a0b2e 60%);
+      color:#e6eef6;
+      min-height:100vh;
+      padding:20px;
+      position:relative;
+    }
+
+    /* Help and Rules Buttons */
+    .corner-buttons {
+      position:fixed;
+      top:20px;
+      right:20px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      z-index:100;
+    }
+    .help-btn, .rules-btn {
+      width:50px;
+      height:50px;
+      background:var(--card);
+      border:2px solid var(--accent);
+      border-radius:50%;
+      color:var(--accent);
+      font-size:20px;
+      cursor:pointer;
+      transition:all 0.3s;
+      box-shadow:0 4px 12px rgba(113,66,147,0.3);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .help-btn:hover, .rules-btn:hover {
+      background:var(--accent);
+      color:#fff;
+      transform:scale(1.1);
+      box-shadow:0 6px 20px rgba(113,66,147,0.5);
+    }
+
+    /* Tooltip for buttons */
+    .help-btn::after, .rules-btn::after {
+      content:attr(title);
+      position:absolute;
+      top:50%;
+      right:100%;
+      transform:translateY(-50%);
+      background:var(--card);
+      color:var(--accent);
+      padding:8px 12px;
+      border-radius:6px;
+      font-size:12px;
+      white-space:nowrap;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity 0.3s;
+      margin-right:10px;
+      border:1px solid var(--accent);
+    }
+    .help-btn:hover::after, .rules-btn:hover::after {
+      opacity:1;
+    }
+
+    /* Help Modal */
+    .help-modal, .rules-modal {
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      bottom:0;
+      background:rgba(0,0,0,0.9);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:1000;
+    }
+    .help-modal.show, .rules-modal.show {
+      display:flex;
+    }
+    .help-content, .rules-content {
+      background:var(--card);
+      padding:40px;
+      border-radius:16px;
+      max-width:500px;
+      width:90%;
+      max-height:80vh;
+      overflow-y:auto;
+      box-shadow:0 20px 60px rgba(113,66,147,0.4);
+      border:2px solid var(--accent);
+    }
+    .help-content h2, .rules-content h2 {
+      color:var(--accent);
+      margin-bottom:20px;
+      text-align:center;
+    }
+    .help-content ul, .rules-content ul {
+      margin:15px 0;
+      padding-left:20px;
+    }
+    .help-content li, .rules-content li {
+      margin:10px 0;
+      line-height:1.5;
+      color:var(--muted);
+    }
+    .close-btn {
+      width:100%;
+      padding:12px;
+      margin-top:20px;
+      background:linear-gradient(135deg,var(--accent),#5a3478);
+      border:none;
+      border-radius:8px;
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    /* Setup Modal */
+    .modal{
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.9);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:1000;
+    }
+    .modal-content{
+      background:var(--card);
+      padding:40px;
+      border-radius:16px;
+      max-width:500px;
+      width:90%;
+      box-shadow:0 20px 60px rgba(113,66,147,0.4);
+      border:2px solid var(--accent);
+    }
+    .modal h2{margin-bottom:24px;color:var(--accent);text-align:center}
+    .modal label{display:block;margin-top:16px;font-size:14px;color:var(--muted)}
+    .modal input, .modal select{
+      width:100%;
+      padding:12px;
+      margin-top:6px;
+      border-radius:8px;
+      border:1px solid var(--accent);
+      background:rgba(113,66,147,0.1);
+      color:#fff;
+      font-size:16px;
+    }
+    .modal button{
+      width:100%;
+      padding:14px;
+      margin-top:24px;
+      background:linear-gradient(135deg,var(--accent),#5a3478);
+      border:none;
+      border-radius:8px;
+      color:#fff;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform 0.2s;
+    }
+    .modal button:hover{transform:scale(1.02)}
+
+    /* Header */
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:24px;
+      padding:20px;
+      background:var(--card);
+      border-radius:12px;
+      flex-wrap:wrap;
+      border:2px solid var(--accent);
+    }
+    .team-display{
+      display:flex;
+      gap:40px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .team-score{
+      text-align:center;
+    }
+    .team-name{
+      font-size:20px;
+      font-weight:700;
+      color:var(--secondary);
+    }
+    .score-big{
+      font-size:48px;
+      font-weight:900;
+      background:linear-gradient(135deg,var(--accent),#5a3478);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    /* Card Flip Container */
+    .card-container{
+      perspective:1000px;
+      width:400px;
+      height:350px;
+      margin:40px auto;
+      cursor:pointer;
+      max-width:90%;
+    }
+    .card-flip{
+      width:100%;
+      height:100%;
+      position:relative;
+      transform-style:preserve-3d;
+      transition:transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+    .card-flip.flipped{
+      transform:rotateY(180deg);
+    }
+    .card-face{
+      position:absolute;
+      width:100%;
+      height:100%;
+      backface-visibility:hidden;
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:30px;
+      box-shadow:0 10px 40px rgba(113,66,147,0.6);
+      flex-direction:column;
+    }
+    .card-back{
+      background:linear-gradient(135deg,var(--card-back),#3b1f63);
+      border:3px solid var(--accent);
+    }
+    .card-back-design{
+      width:100%;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:20px;
+    }
+    .card-logo-img {
+      width:200px;
+      height:auto;
+      filter:drop-shadow(0 0 20px rgba(113,66,147,0.5));
+    }
+    .card-pattern{
+      width:80%;
+      height:80%;
+      border:2px dashed rgba(113,66,147,0.3);
+      border-radius:12px;
+      position:absolute;
+    }
+    .card-front{
+      background:linear-gradient(135deg,#5a3478,#714293);
+      transform:rotateY(180deg);
+      color:#fff;
+      text-align:center;
+      font-size:18px;
+      font-weight:600;
+      line-height:1.6;
+      position:relative;
+      border:3px solid var(--secondary);
+      justify-content:space-between;
+    }
+    .question-text {
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .answer-section {
+      margin-top:15px;
+      padding-top:15px;
+      border-top:2px dashed rgba(108,178,44,0.5);
+      width:100%;
+      text-align:left;
+    }
+    .answer-label {
+      font-size:14px;
+      color:var(--secondary);
+      font-weight:bold;
+      margin-bottom:8px;
+    }
+    .answer-text {
+      font-size:14px;
+      color:#e6eef6;
+      line-height:1.4;
+    }
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+    /* Logo Styles */
+    .logo-container {
+      position:absolute;
+      top:15px;
+      left:15px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .logo-icon {
+      width:40px;
+      height:auto;
+    }
+
+    /* Controls */
+    .controls{
+      text-align:center;
+      margin:30px 0;
+    }
+    .btn{
+      padding:14px 32px;
+      margin:0 8px;
+      border:none;
+      border-radius:8px;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all 0.3s;
+      box-shadow:0 4px 12px rgba(113,66,147,0.3);
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--accent),#5a3478);
+      color:#fff;
+    }
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(113,66,147,0.5);
+    }
+    .btn-secondary{
+      background:linear-gradient(135deg,var(--secondary),#4d8a1f);
+      color:#fff;
+    }
+    .btn-secondary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(108,178,44,0.5);
+    }
+    .btn:disabled{
+      opacity:0.4;
+      cursor:not-allowed;
+    }
+
+    /* Timer */
+    .timer-container{
+      text-align:center;
+      margin:30px 0;
+    }
+    .timer-circle{
+      width:120px;
+      height:120px;
+      margin:0 auto 16px;
+      position:relative;
+    }
+    .timer-svg{
+      transform:rotate(-90deg);
+    }
+    .timer-circle-bg{
+      fill:none;
+      stroke:rgba(113,66,147,0.2);
+      stroke-width:8;
+    }
+    .timer-circle-progress{
+      fill:none;
+      stroke:var(--secondary);
+      stroke-width:8;
+      stroke-linecap:round;
+      transition:stroke-dashoffset 1s linear;
+    }
+    .timer-text{
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      font-size:32px;
+      font-weight:900;
+      color:var(--secondary);
+    }
+
+    /* Game area */
+    .game-area{
+      max-width:1400px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:1fr 2fr 1fr;
+      gap:20px;
+    }
+    @media (max-width: 1024px) {
+      .game-area {
+        grid-template-columns:1fr;
+      }
+    }
+    .panel{
+      background:var(--card);
+      padding:20px;
+      border-radius:12px;
+      border:2px solid var(--accent);
+    }
+    .panel h3{
+      color:var(--accent);
+      margin-bottom:16px;
+    }
+
+    /* Skills */
+    .skills-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      max-height:400px;
+      overflow-y:auto;
+    }
+    .skill-btn{
+      padding:12px;
+      background:rgba(113,66,147,0.1);
+      border:1px solid rgba(113,66,147,0.3);
+      border-radius:8px;
+      color:#fff;
+      text-align:left;
+      cursor:pointer;
+      transition:all 0.3s;
+    }
+    .skill-btn:hover{
+      background:rgba(113,66,147,0.2);
+      border-color:var(--accent);
+    }
+    .skill-btn.selected{
+      background:rgba(108,178,44,0.3);
+      border-color:var(--secondary);
+      box-shadow:0 0 12px rgba(108,178,44,0.4);
+    }
+
+    /* Level selector */
+    .level-selector {
+      display:flex;
+      gap:10px;
+      margin:15px 0;
+      justify-content:center;
+    }
+    .level-btn {
+      padding:8px 16px;
+      border:2px solid var(--accent);
+      background:rgba(113,66,147,0.1);
+      color:var(--muted);
+      border-radius:6px;
+      cursor:pointer;
+      transition:all 0.3s;
+    }
+    .level-btn.selected {
+      background:var(--accent);
+      color:#fff;
+      box-shadow:0 0 10px rgba(113,66,147,0.5);
+    }
+
+    /* Winner modal */
+    .winner-modal{
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background:rgba(0,0,0,0.95);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:2000;
+    }
+    .winner-modal.show{display:flex}
+    .winner-content{
+      text-align:center;
+      padding:60px;
+      background:linear-gradient(135deg,#5a3478,#6cb22c);
+      border-radius:20px;
+      animation:bounceIn 0.6s;
+      max-width: 90%;
+    }
+    .winner-content h1{
+      font-size:64px;
+      margin-bottom:20px;
+      color:#fff;
+      text-shadow:0 4px 20px rgba(0,0,0,0.3);
+    }
+    .winner-content p{
+      font-size:32px;
+      color:#fff;
+      font-weight:700;
+      margin-bottom: 30px;
+    }
+    @keyframes bounceIn{
+      0%{transform:scale(0.3);opacity:0}
+      50%{transform:scale(1.05)}
+      100%{transform:scale(1);opacity:1}
+    }
+
+    /* Status */
+    .status{
+      text-align:center;
+      padding:12px;
+      background:rgba(113,66,147,0.1);
+      border-radius:8px;
+      margin:20px 0;
+      color:var(--muted);
+      border:1px solid var(--accent);
+    }
+
+    .hidden{display:none}
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      header {
+        flex-direction:column;
+        gap:20px;
+      }
+      .team-display {
+        gap:20px;
+      }
+      .card-container {
+        width:100%;
+        height:300px;
+      }
+      .card-logo-img {
+        width:150px;
+      }
+      .btn {
+        padding:12px 20px;
+        margin:4px;
+        font-size:14px;
+      }
+      .controls {
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:center;
+      }
+      .game-area {
+        gap:15px;
+      }
+      .panel {
+        padding:15px;
+      }
+      .logo-container {
+        top:10px;
+        left:10px;
+      }
+      .logo-icon {
+        width:30px;
+      }
+      .corner-buttons {
+        top:10px;
+        right:10px;
+      }
+      .help-btn, .rules-btn {
+        width:44px;
+        height:44px;
+        font-size:18px;
+      }
+      .winner-content {
+        padding: 40px;
+      }
+      .winner-content h1 {
+        font-size: 48px;
+      }
+      .winner-content p {
+        font-size: 24px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      body {
+        padding:10px;
+      }
+      .modal-content, .help-content, .rules-content {
+        padding:20px;
+      }
+      .score-big {
+        font-size:36px;
+      }
+      .team-name {
+        font-size:16px;
+      }
+      .card-container {
+        height:250px;
+      }
+      .card-logo-img {
+        width:120px;
+      }
+      .card-front {
+        font-size:16px;
+        padding:20px;
+      }
+      .winner-content {
+        padding:30px;
+      }
+      .winner-content h1 {
+        font-size:36px;
+      }
+      .winner-content p {
+        font-size:20px;
+      }
+      .corner-buttons {
+        top:5px;
+        right:5px;
+      }
+      .help-btn, .rules-btn {
+        width:40px;
+        height:40px;
+        font-size:16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Help and Rules Buttons -->
+  <div class="corner-buttons">
+    <button class="help-btn" title="How to Play" onclick="showHelp()">❓</button>
+    <button class="rules-btn" title="Game Rules" onclick="showRules()">📋</button>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="help-modal">
+    <div class="help-content">
+      <h2><p> <a href='https://postimg.cc/bGVS4TvS' target='_blank'><img src='https://i.postimg.cc/bGVS4TvS/logo-office-chaos.png' border='0' alt='logo-office-chaos'></a></p>
+	🎮 How to Play</h2>
+      <ul>
+        <li><strong>Draw a Situation</strong> - Click to get a random workplace scenario</li>
+        <li><strong>Reveal Card</strong> - Show the situation to both teams</li>
+        <li><strong>Start Timer</strong> - Teams have 30 seconds to respond</li>
+        <li><strong>Choose Soft Skill</strong> - Select the most appropriate skill for the situation</li>
+        <li><strong>Write Response</strong> - Type how you would handle the situation</li>
+        <li><strong>Lock Answer</strong> - Submit your response (cannot be changed after)</li>
+        <li><strong>Award Points</strong> - Manager gives 1 point to the best response</li>
+        <li><strong>Next Round</strong> - Continue until a team reaches 10 points</li>
+      </ul>
+      <button class="close-btn" onclick="hideHelp()">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="rules-modal">
+    <div class="rules-content">
+      <h2><p> <a href='https://postimg.cc/bGVS4TvS' target='_blank'><img src='https://i.postimg.cc/bGVS4TvS/logo-office-chaos.png' border='0' alt='logo-office-chaos'></a></p>
+	 Game Rules</h2>
+      <ul>
+        <li><strong>Objective:</strong> Be the first team to reach 10 points</li>
+        <li><strong>Teams:</strong> Two teams compete against each other</li>
+        <li><strong>Time Limit:</strong> 30 seconds per round to formulate responses</li>
+        <li><strong>Scoring:</strong> Manager awards 1 point per round to the best response</li>
+        <li><strong>Soft Skills:</strong> Choose the most relevant skill for each situation</li>
+        <li><strong>Responses:</strong> Must be professional and in English</li>
+        <li><strong>Locking:</strong> Once locked, answers cannot be changed</li>
+        <li><strong>Winning:</strong> First team to 10 points wins the game</li>
+      </ul>
+      <p style="margin-top:20px;color:var(--accent);font-style:italic;">
+        Remember: The goal is to improve workplace skills while having fun!
+      </p>
+      <button class="close-btn" onclick="hideRules()">Start Playing!</button>
+    </div>
+  </div>
+
+  <!-- Setup Modal -->
+  <div id="setupModal" class="modal">
+    <div class="modal-content">
+      <h2><p> <a href='https://postimg.cc/bGVS4TvS' target='_blank'><img src='https://i.postimg.cc/bGVS4TvS/logo-office-chaos.png' border='0' alt='logo-office-chaos'></a></p>
+	 Game Setup</h2>
+      <label>Team 1 Name</label>
+      <input type="text" id="team1Name" placeholder="The Warriors" value="Team A">
+      <label>Team 2 Name</label>
+      <input type="text" id="team2Name" placeholder="The Champions" value="Team B">
+      <label>Select Difficulty Level</label>
+      <select id="difficultyLevel">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate" selected>Intermediate</option>
+        <option value="advanced">Advanced</option>
+        <option value="expert">Expert</option>
+      </select>
+      <button onclick="startGame()">Start Game</button>
+    </div>
+  </div>
+
+  <!-- Header with scores -->
+  <header>
+    <div class="team-display">
+      <div class="team-score">
+        <div class="team-name" id="displayTeam1">Team A</div>
+        <div class="score-big" id="score1">0</div>
+      </div>
+      <div style="font-size:32px;color:var(--muted)">VS</div>
+      <div class="team-score">
+        <div class="team-name" id="displayTeam2">Team B</div>
+        <div class="score-big" id="score2">0</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:14px;color:var(--muted)">First to</div>
+      <div style="font-size:32px;font-weight:700;color:var(--secondary)">10 points</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:5px;">Level: <span id="currentLevel">Intermediate</span></div>
+    </div>
+  </header>
+
+  <!-- Status -->
+  <div class="status" id="status">Click "Draw a Situation" to start</div>
+
+  <!-- Level Selector -->
+  <div class="level-selector">
+    <button class="level-btn" data-level="beginner" onclick="changeLevel('beginner')">Beginner</button>
+    <button class="level-btn selected" data-level="intermediate" onclick="changeLevel('intermediate')">Intermediate</button>
+    <button class="level-btn" data-level="advanced" onclick="changeLevel('advanced')">Advanced</button>
+    <button class="level-btn" data-level="expert" onclick="changeLevel('expert')">Expert</button>
+  </div>
+
+  <!-- Card with flip animation -->
+  <div class="card-container">
+    <div class="card-flip" id="cardFlip">
+      <div class="card-face card-back">
+        <div class="card-pattern"></div>
+        <div class="card-back-design">
+          <img src="https://i.imgur.com/placeholder.png" alt="Office Chaos Logo" class="card-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <div style="display:none">
+            <div style="font-size:48px;color:var(--accent);font-weight:900">OFFICE</div>
+            <div style="font-size:24px;color:var(--secondary);font-weight:600">CHAOS</div>
+          </div>
+          <div style="font-size:14px;color:var(--muted);margin-top:20px">Click to reveal</div>
+        </div>
+      </div>
+      <div class="card-face card-front" id="cardQuestion">
+        <div class="logo-container">
+          <img src="https://i.imgur.com/placeholder.png" alt="Logo" class="logo-icon" onerror="this.style.display='none'">
+        </div>
+        <div class="question-text">Click "Draw a Situation"</div>
+        <div class="answer-section">
+          <div class="answer-label">Soft Skill & Example Response:</div>
+          <div class="answer-text" id="managerAnswer">No situation drawn yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="btn btn-primary" onclick="drawSituation()">🎲 Draw a Situation</button>
+    <button class="btn btn-secondary" onclick="revealCard()">🔄 Reveal Card</button>
+    <button class="btn btn-secondary" onclick="startTimer()">⏱️ Start Timer (30s)</button>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-container" id="timerContainer" style="display:none">
+    <div class="timer-circle">
+      <svg class="timer-svg" width="120" height="120">
+        <circle class="timer-circle-bg" cx="60" cy="60" r="54"></circle>
+        <circle class="timer-circle-progress" id="timerProgress" cx="60" cy="60" r="54" 
+                stroke-dasharray="339.292" stroke-dashoffset="0"></circle>
+      </svg>
+      <div class="timer-text" id="timerText">30</div>
+    </div>
+    <div style="color:var(--muted)">Time remaining</div>
+  </div>
+
+  <!-- Game Area -->
+  <div class="game-area">
+    <!-- Team 1 -->
+    <div class="panel">
+      <h3 id="team1Title">Team A</h3>
+      <div class="skills-grid" id="skills1"></div>
+      <div style="margin-top:20px; text-align:center;">
+        <div style="color:var(--muted); font-size:14px; margin-bottom:10px;">Select the appropriate soft skill</div>
+        <div style="color:var(--secondary); font-size:16px; font-weight:bold;" id="selectedSkill1">No skill selected</div>
+      </div>
+    </div>
+
+    <!-- Center controls -->
+    <div class="panel">
+      <h3 style="text-align:center">Manager Controls</h3>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="givePoint(1)">+1 Point <span id="team1Short">Team 1</span></button>
+        <button class="btn btn-primary" onclick="givePoint(2)">+1 Point <span id="team2Short">Team 2</span></button>
+      </div>
+      <div style="margin-top:30px">
+        <button class="btn btn-secondary" style="width:100%" onclick="nextRound()">➡️ Next Round</button>
+        <button class="btn btn-secondary" style="width:100%;margin-top:10px" onclick="resetGame()">🔄 Reset Game</button>
+      </div>
+    </div>
+
+    <!-- Team 2 -->
+    <div class="panel">
+      <h3 id="team2Title">Team B</h3>
+      <div class="skills-grid" id="skills2"></div>
+      <div style="margin-top:20px; text-align:center;">
+        <div style="color:var(--muted); font-size:14px; margin-bottom:10px;">Select the appropriate soft skill</div>
+        <div style="color:var(--secondary); font-size:16px; font-weight:bold;" id="selectedSkill2">No skill selected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winnerModal" class="winner-modal">
+    <div class="winner-content">
+      <h1>🏆</h1>
+      <p id="winnerText">Team A Wins!</p>
+      <button class="btn btn-primary" onclick="newGame()">🎮 New Game</button>
+    </div>
+  </div>
+
+  <script>
+    // Situations with soft skills and example responses
+    const situations = [
+      {
+        question: "Your colleague blames you for their mistake.",
+        skill: "Assertiveness",
+        example: "Calmly clarify facts and explain your role without aggression.",
+        level: "beginner"
+      },
+      {
+        question: "A client is angry about a late delivery.",
+        skill: "Customer Relationship Management",
+        example: "Apologize sincerely, offer a solution or compensation.",
+        level: "intermediate"
+      },
+      {
+        question: "Your teammate refuses to communicate.",
+        skill: "Empathy",
+        example: "Ask privately if something is wrong and encourage open dialogue.",
+        level: "beginner"
+      },
+      {
+        question: "Your boss asks for a last-minute presentation.",
+        skill: "Adaptability",
+        example: "Prioritize tasks, create a concise and impactful presentation quickly.",
+        level: "intermediate"
+      },
+      {
+        question: "Two colleagues are arguing loudly.",
+        skill: "Conflict Resolution",
+        example: "Intervene calmly, suggest a break, and mediate discussion later.",
+        level: "beginner"
+      },
+      {
+        question: "An important file disappears before a meeting.",
+        skill: "Organization",
+        example: "Search backups immediately and prepare an alternative summary.",
+        level: "intermediate"
+      },
+      {
+        question: "A remote colleague always misses deadlines.",
+        skill: "Time Management",
+        example: "Set clear expectations and schedule regular check-ins.",
+        level: "beginner"
+      },
+      {
+        question: "You receive a confusing email from a client.",
+        skill: "Clarity in Communication",
+        example: "Politely ask for clarification and confirm details before acting.",
+        level: "beginner"
+      },
+      {
+        question: "A project scope suddenly doubles.",
+        skill: "Flexibility",
+        example: "Reassess resources and adjust timelines with the team.",
+        level: "intermediate"
+      },
+      {
+        question: "You notice a teammate is unmotivated and silent.",
+        skill: "Coaching",
+        example: "Offer support, ask about challenges, and motivate with achievable goals.",
+        level: "beginner"
+      },
+      {
+        question: "The main server crashes during a presentation.",
+        skill: "Problem-Solving",
+        example: "Stay calm, switch to offline materials or reschedule quickly.",
+        level: "intermediate"
+      },
+      {
+        question: "A new member doesn't understand the processes.",
+        skill: "Patience",
+        example: "Explain step-by-step and provide documentation or training.",
+        level: "beginner"
+      },
+      {
+        question: "Your team has conflicting opinions on strategy.",
+        skill: "Negotiation",
+        example: "Facilitate discussion, find common ground, and align on priorities.",
+        level: "intermediate"
+      },
+      {
+        question: "A competitor launches a similar product before you.",
+        skill: "Strategic Thinking",
+        example: "Analyze competitor's offer and adjust your value proposition.",
+        level: "advanced"
+      },
+      {
+        question: "Budget resources are cut by 40%.",
+        skill: "Creativity",
+        example: "Find cost-effective alternatives and prioritize essential tasks.",
+        level: "advanced"
+      },
+      {
+        question: "A colleague shares confidential project information externally.",
+        skill: "Ethics",
+        example: "Remind confidentiality rules and report if necessary.",
+        level: "advanced"
+      },
+      {
+        question: "A team member falsifies data to hide a delay.",
+        skill: "Integrity",
+        example: "Address the issue transparently and correct the data.",
+        level: "advanced"
+      },
+      {
+        question: "An employee insults a client or a colleague during a disagreement.",
+        skill: "Emotional Control",
+        example: "De-escalate the situation and apologize professionally.",
+        level: "advanced"
+      },
+      {
+        question: "Your colleague organizes a meeting but forgets it's a video call and talks to their plant for five minutes.",
+        skill: "Humor and Professionalism",
+        example: "Respond with humor and gently remind them to check settings.",
+        level: "beginner"
+      },
+      {
+        question: "A team member accidentally sends a meme in the director's Slack channel and the director replies with another meme.",
+        skill: "Adaptability and Cultural Fit",
+        example: "Embrace the light moment and maintain professionalism.",
+        level: "beginner"
+      },
+      {
+        question: "A colleague uses the meeting room to film TikTok dance videos during work hours.",
+        skill: "Assertiveness",
+        example: "Politely remind them of workplace rules and room usage.",
+        level: "beginner"
+      },
+      {
+        question: "An employee 'borrows' the director's ergonomic chair every morning and sneaks it back before they arrive.",
+        skill: "Tactful Communication",
+        example: "Address the behavior tactfully and suggest alternatives.",
+        level: "beginner"
+      },
+      {
+        question: "A team member consistently takes credit for your ideas in meetings.",
+        skill: "Assertive Communication",
+        example: "Politely but firmly acknowledge your contributions in the moment.",
+        level: "intermediate"
+      },
+      {
+        question: "Your manager gives you conflicting instructions from different stakeholders.",
+        skill: "Clarification and Prioritization",
+        example: "Seek clarification on priorities and document decisions.",
+        level: "intermediate"
+      },
+      {
+        question: "A key team member announces they're leaving during a critical project phase.",
+        skill: "Crisis Management",
+        example: "Create a transition plan quickly and redistribute tasks effectively.",
+        level: "advanced"
+      },
+      {
+        question: "You discover a major error in a report that was already sent to clients.",
+        skill: "Accountability and Problem-Solving",
+        example: "Immediately inform stakeholders and present a corrective plan.",
+        level: "advanced"
+      },
+      {
+        question: "Two departments have conflicting goals that are hindering project progress.",
+        skill: "Cross-Functional Collaboration",
+        example: "Facilitate a meeting to align on shared objectives and compromises.",
+        level: "advanced"
+      },
+      {
+        question: "A vendor delivers subpar quality work right before a major deadline.",
+        skill: "Vendor Management",
+        example: "Address the issue firmly but professionally while seeking alternatives.",
+        level: "advanced"
+      },
+      {
+        question: "You need to give negative feedback to a sensitive team member.",
+        skill: "Constructive Feedback",
+        example: "Use the sandwich method and focus on behavior, not personality.",
+        level: "intermediate"
+      },
+      {
+        question: "The company announces sudden layoffs and team morale plummets.",
+        skill: "Change Management",
+        example: "Acknowledge emotions, provide clear communication, and focus on remaining goals.",
+        level: "expert"
+      },
+      {
+        question: "You're asked to lead a team with more experienced members than you.",
+        skill: "Leadership and Humility",
+        example: "Acknowledge their expertise while establishing your leadership role clearly.",
+        level: "expert"
+      },
+      {
+        question: "A major client threatens to leave unless unreasonable demands are met.",
+        skill: "Difficult Negotiation",
+        example: "Maintain professionalism while setting clear boundaries and alternatives.",
+        level: "expert"
+      },
+      {
+        question: "You discover potential legal compliance issues in company processes.",
+        skill: "Ethical Leadership",
+        example: "Document concerns and follow proper escalation channels immediately.",
+        level: "expert"
+      }
+    ];
+
+    const softSkills = [
+      "Communication", "Teamwork", "Problem solving", "Leadership", "Adaptability",
+      "Conflict resolution", "Time management", "Empathy", "Critical thinking", "Decision making",
+      "Emotional intelligence", "Active listening", "Negotiation", "Assertiveness",
+      "Customer Relationship Management", "Organization", "Clarity in Communication",
+      "Flexibility", "Coaching", "Patience", "Strategic Thinking", "Creativity",
+      "Ethics", "Integrity", "Emotional Control", "Humor and Professionalism",
+      "Adaptability and Cultural Fit", "Tactful Communication", "Assertive Communication",
+      "Clarification and Prioritization", "Crisis Management", "Accountability and Problem-Solving",
+      "Cross-Functional Collaboration", "Vendor Management", "Constructive Feedback",
+      "Change Management", "Leadership and Humility", "Difficult Negotiation", "Ethical Leadership"
+    ];
+
+    let team1Name = "Team A";
+    let team2Name = "Team B";
+    let score1 = 0;
+    let score2 = 0;
+    let currentSituation = null;
+    let isCardFlipped = false;
+    let timerInterval = null;
+    let currentLevel = "intermediate";
+
+    function showHelp() {
+      document.getElementById('helpModal').classList.add('show');
+    }
+
+    function hideHelp() {
+      document.getElementById('helpModal').classList.remove('show');
+    }
+
+    function showRules() {
+      document.getElementById('rulesModal').classList.add('show');
+    }
+
+    function hideRules() {
+      document.getElementById('rulesModal').classList.remove('show');
+    }
+
+    function changeLevel(level) {
+      currentLevel = level;
+      document.getElementById('currentLevel').textContent = level.charAt(0).toUpperCase() + level.slice(1);
+      
+      // Update level buttons
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.getAttribute('data-level') === level) {
+          btn.classList.add('selected');
+        }
+      });
+      
+      // Update difficulty in setup modal
+      document.getElementById('difficultyLevel').value = level;
+    }
+
+    function initSkills() {
+      const skills1 = document.getElementById('skills1');
+      const skills2 = document.getElementById('skills2');
+      
+      softSkills.forEach(skill => {
+        const btn1 = document.createElement('button');
+        btn1.className = 'skill-btn';
+        btn1.textContent = skill;
+        btn1.onclick = () => selectSkill(1, btn1, skill);
+        skills1.appendChild(btn1);
+
+        const btn2 = document.createElement('button');
+        btn2.className = 'skill-btn';
+        btn2.textContent = skill;
+        btn2.onclick = () => selectSkill(2, btn2, skill);
+        skills2.appendChild(btn2);
+      });
+    }
+
+    function selectSkill(team, btn, skill) {
+      const container = team === 1 ? document.getElementById('skills1') : document.getElementById('skills2');
+      container.querySelectorAll('.skill-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      
+      if (team === 1) {
+        document.getElementById('selectedSkill1').textContent = skill;
+      } else {
+        document.getElementById('selectedSkill2').textContent = skill;
+      }
+    }
+
+    function startGame() {
+      team1Name = document.getElementById('team1Name').value || "Team A";
+      team2Name = document.getElementById('team2Name').value || "Team B";
+      currentLevel = document.getElementById('difficultyLevel').value;
+      
+      document.getElementById('displayTeam1').textContent = team1Name;
+      document.getElementById('displayTeam2').textContent = team2Name;
+      document.getElementById('team1Title').textContent = team1Name;
+      document.getElementById('team2Title').textContent = team2Name;
+      document.getElementById('team1Short').textContent = team1Name;
+      document.getElementById('team2Short').textContent = team2Name;
+      document.getElementById('currentLevel').textContent = currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1);
+      
+      // Update level buttons to match selection
+      changeLevel(currentLevel);
+      
+      document.getElementById('setupModal').style.display = 'none';
+      initSkills();
+    }
+
+    function drawSituation() {
+      // Filter situations based on difficulty level
+      let filteredSituations = situations;
+      if (currentLevel === "beginner") {
+        filteredSituations = situations.filter(s => s.level === "beginner");
+      } else if (currentLevel === "intermediate") {
+        filteredSituations = situations.filter(s => s.level === "intermediate" || s.level === "beginner");
+      } else if (currentLevel === "advanced") {
+        filteredSituations = situations.filter(s => s.level === "advanced" || s.level === "intermediate" || s.level === "beginner");
+      }
+      // Expert includes all situations
+      
+      currentSituation = filteredSituations[Math.floor(Math.random() * filteredSituations.length)];
+      
+      document.getElementById('cardQuestion').innerHTML = `
+        <div class="logo-container">
+          <img src="https://i.imgur.com/placeholder.png" alt="Logo" class="logo-icon" onerror="this.style.display='none'">
+        </div>
+        <div class="question-text">${currentSituation.question}</div>
+        <div class="answer-section">
+          <div class="answer-label">Soft Skill & Example Response:</div>
+          <div class="answer-text"><strong>${currentSituation.skill}:</strong> ${currentSituation.example}</div>
+        </div>
+      `;
+      
+      document.getElementById('status').textContent = `New situation drawn! Reveal the card.`;
+      
+      isCardFlipped = false;
+      document.getElementById('cardFlip').classList.remove('flipped');
+      
+      // Reset selected skills
+      document.querySelectorAll('.skill-btn').forEach(btn => btn.classList.remove('selected'));
+      document.getElementById('selectedSkill1').textContent = "No skill selected";
+      document.getElementById('selectedSkill2').textContent = "No skill selected";
+    }
+
+    function revealCard() {
+      if (!currentSituation) {
+        alert("Draw a situation first!");
+        return;
+      }
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('cardFlip').classList.toggle('flipped');
+      if (isCardFlipped) {
+        document.getElementById('status').textContent = `Teams choose their soft skill!`;
+      }
+    }
+
+    function startTimer() {
+      document.getElementById('timerContainer').style.display = 'block';
+      let timeLeft = 30;
+      const progress = document.getElementById('timerProgress');
+      const text = document.getElementById('timerText');
+      const circumference = 339.292;
+      
+      clearInterval(timerInterval);
+      progress.style.strokeDashoffset = 0;
+      
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        text.textContent = timeLeft;
+        const offset = circumference - (timeLeft / 30) * circumference;
+        progress.style.strokeDashoffset = offset;
+        
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById('status').textContent = "⏰ Time's up! Manager decides.";
+        }
+      }, 1000);
+    }
+
+    function givePoint(team) {
+      // Chaque question rapporte 1 point maintenant
+      if (team === 1) {
+        score1 += 1;
+        document.getElementById('score1').textContent = score1;
+        document.getElementById('status').textContent = `${team1Name} gains 1 point!`;
+      } else {
+        score2 += 1;
+        document.getElementById('score2').textContent = score2;
+        document.getElementById('status').textContent = `${team2Name} gains 1 point!`;
+      }
+      
+      checkWinner();
+    }
+
+    function checkWinner() {
+      if (score1 >= 10) {
+        showWinner(team1Name);
+      } else if (score2 >= 10) {
+        showWinner(team2Name);
+      }
+    }
+
+    function showWinner(teamName) {
+      document.getElementById('winnerText').textContent = `${teamName} Wins the Game! 🎉`;
+      document.getElementById('winnerModal').classList.add('show');
+    }
+
+    function newGame() {
+      // Fermer la modal de victoire
+      document.getElementById('winnerModal').classList.remove('show');
+      
+      // Réinitialiser le jeu
+      resetGame();
+      
+      // Afficher la modal de setup pour une nouvelle partie
+      document.getElementById('setupModal').style.display = 'flex';
+    }
+
+    function nextRound() {
+      document.getElementById('cardFlip').classList.remove('flipped');
+      document.getElementById('timerContainer').style.display = 'none';
+      clearInterval(timerInterval);
+      currentSituation = null;
+      document.getElementById('status').textContent = "Next round! Draw a new situation.";
+      
+      // Reset selected skills
+      document.querySelectorAll('.skill-btn').forEach(btn => btn.classList.remove('selected'));
+      document.getElementById('selectedSkill1').textContent = "No skill selected";
+      document.getElementById('selectedSkill2').textContent = "No skill selected";
+    }
+
+    function resetGame() {
+      score1 = 0;
+      score2 = 0;
+      document.getElementById('score1').textContent = '0';
+      document.getElementById('score2').textContent = '0';
+      nextRound();
+      document.getElementById('status').textContent = "Game reset! Draw a new situation.";
+    }
+
+    document.querySelector('.card-container').onclick = revealCard;
+
+    document.addEventListener('click', function(event) {
+      const helpModal = document.getElementById('helpModal');
+      const rulesModal = document.getElementById('rulesModal');
+      
+      if (event.target === helpModal) {
+        hideHelp();
+      }
+      if (event.target === rulesModal) {
+        hideRules();
+      }
+    });
+  </script>
+</body>
+</html>
